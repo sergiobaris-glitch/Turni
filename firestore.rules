@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation Helpers
+    function isValidEmployee(data) {
+      return data.keys().hasAll(['name', 'email', 'role']) &&
+             data.keys().size() <= 8 && 
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.email is string && data.email.size() > 0 && data.email.size() <= 100 &&
+             data.role is string && (data.role == 'Dipendente' || data.role == 'Amministratore' || data.role == 'Supervisore' || data.role == 'Standard' || data.role == 'Manager');
+    }
+
+    function isValidShift(data) {
+      return data.keys().hasAll(['employeeId', 'date', 'startTime', 'endTime']) &&
+             data.keys().size() <= 8 &&
+             data.employeeId is string && isValidId(data.employeeId) &&
+             data.date is string && data.date.size() <= 20 &&
+             data.startTime is string && data.startTime.size() <= 10 &&
+             data.endTime is string && data.endTime.size() <= 10;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['maxHoursPerShift', 'restBetweenShifts', 'minStaffPerShift']) &&
+             data.maxHoursPerShift is int &&
+             data.restBetweenShifts is int &&
+             data.minStaffPerShift is int;
+    }
+
+    // Collection Security
+    match /employees/{employeeId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidEmployee(incoming());
+      allow update: if isSignedIn() && isValidEmployee(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'role', 'preferredDays', 'workDays'])
+      );
+      allow delete: if isSignedIn();
+    }
+
+    match /shifts/{shiftId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidShift(incoming());
+      allow update: if isSignedIn() && isValidShift(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['employeeId', 'date', 'startTime', 'endTime', 'type'])
+      );
+      allow delete: if isSignedIn();
+    }
+
+    match /settings/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && docId == 'global' && isValidSettings(incoming());
+    }
+  }
+}

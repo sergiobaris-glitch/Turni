@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "Employee": {
+      "title": "Employee",
+      "description": "Dipendente del sistema",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "workDays": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "role"]
+    },
+    "Shift": {
+      "title": "Shift",
+      "description": "Turno di lavoro",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "employeeId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "type": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeId", "date", "startTime", "endTime"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Regole di generazione turni",
+      "type": "object",
+      "properties": {
+        "minHoursPerShift": { "type": "number" },
+        "maxHoursPerShift": { "type": "number" },
+        "restBetweenShifts": { "type": "number" },
+        "minStaffPerShift": { "type": "number" },
+        "customPrompt": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "employees": {
+      "schema": "Employee",
+      "description": "Collezione dei dipendenti"
+    },
+    "shifts": {
+      "schema": "Shift",
+      "description": "Collezione dei turni assegnati"
+    },
+    "settings": {
+      "schema": "Settings",
+      "description": "Impostazioni globali della app"
+    }
+  }
+}

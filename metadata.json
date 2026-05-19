@@ -1,0 +1,10 @@
+{
+  "name": "SmartShift Manager",
+  "description": "Automate employee scheduling by importing documents. Manage staff, customize rosters, and share shifts through an integrated database.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
